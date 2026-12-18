@@ -24,5 +24,7 @@
   <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />
   <uses-permission android:name="com.oculus.permission.USE_ANCHOR_API" />
   <uses-permission android:name="com.oculus.permission.USE_SCENE" />
+  <!-- Unity adds BLUETOOTH for the microphone; Unity OpenXR 1.15 removed it, 1.16 no longer does (fails Meta Quest store checks). -->
+  <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
   <uses-feature android:name="oculus.software.overlay_keyboard" android:required="false" />
 </manifest>
