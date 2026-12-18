@@ -32,7 +32,9 @@ namespace SpiritSling
     public class CustomAvatarBehaviourFusion : NetworkBehaviour, IAvatarBehaviour
     {
         private const float LERP_TIME = 0.5f;
-        public const int AVATAR_DATA_SIZE = 600;
+        // Avatars SDK 40 streams 608 bytes per frame at low LOD (under 600 with Avatars 31); the SDK's own Fusion
+        // avatar building block reserves 900 bytes.
+        public const int AVATAR_DATA_SIZE = 900;
 
         [Networked, OnChangedRender(nameof(OnAvatarIdChanged))]
         public ulong OculusId { get; set; }
@@ -42,10 +44,16 @@ namespace SpiritSling
 
         public Transform TrackingSpace { get; set; }
 
-        [Networked, Capacity(AVATAR_DATA_SIZE), OnChangedRender(nameof(OnDataReceived))]
+        [Networked] private int AvatarDataLength { get; set; }
+
+        [Networked, OnChangedRender(nameof(OnDataReceived))]
+        private uint AvatarDataSequence { get; set; }
+
+        [Networked, Capacity(AVATAR_DATA_SIZE)]
         private NetworkArray<byte> AvatarData { get; }
 
         private byte[] tempAvatarData;
+        private bool _loggedOversizedData;
 
         public CustomAvatarEntity AvatarEntity { get; private set; }
 
@@ -65,9 +73,9 @@ namespace SpiritSling
                 yield return null;
                 player = BaseTabletopPlayer.GetByPlayerId(Object.StateAuthority.PlayerId) as TabletopHumanPlayer;
             }
-            
+
             player.AvatarEntity = AvatarEntity;
-            
+
             if (!HasInputAuthority)
             {
                 // If this is a remote player, finds its player and parents the avatar to it
@@ -85,11 +93,12 @@ namespace SpiritSling
 
         private void OnDataReceived()
         {
-            // Apply the data only for remote avatars
-            if (!HasInputAuthority)
+            // The array is transport capacity, not payload length. Avatars rejects padded snapshots.
+            var length = AvatarDataLength;
+            if (!HasInputAuthority && length > 0 && length <= AVATAR_DATA_SIZE)
             {
                 AvatarData.CopyTo(tempAvatarData);
-                AvatarEntity.AddToStreamDataList(tempAvatarData);
+                AvatarEntity.AddToStreamDataList(tempAvatarData, length);
             }
         }
 
@@ -109,7 +118,25 @@ namespace SpiritSling
 
         public void ReceiveStreamData(byte[] bytes)
         {
+            if (bytes == null || bytes.Length == 0)
+            {
+                return;
+            }
+
+            if (bytes.Length > AVATAR_DATA_SIZE)
+            {
+                if (!_loggedOversizedData)
+                {
+                    _loggedOversizedData = true;
+                    Log.Error($"[Avatar] Stream data of {bytes.Length} bytes doesn't fit in {AVATAR_DATA_SIZE} bytes, not sent");
+                }
+
+                return;
+            }
+
             AvatarData.CopyFrom(bytes, 0, bytes.Length);
+            AvatarDataLength = bytes.Length;
+            AvatarDataSequence++;
         }
 
         public bool ShouldReduceLOD(int nAvatars) => true; // For Fusion LOD must be low as RPC maximum payload size is 512 bytes

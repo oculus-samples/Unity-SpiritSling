@@ -9,7 +9,7 @@ This codebase is available as both a reference and template for mixed reality pr
 Discover some of the mechanics, features, and techniques used to deliver this unique and engaging multiplayer experience. For more information, visit the [documentation](https://developers.meta.com/horizon/documentation/unity/spirit-sling/).
 
 - [Contextual game board placement](https://developers.meta.com/horizon/documentation/unity/spirit-sling/#contextual-board-placement-mixed-reality-utility-kit--other-tips): Using Scene API and MRUK, Spirit Sling accesses real-world object data to ensure that the game board is immediately accessible to users’ hands and maintains visibility above real-world objects.
-- [Creating and joining a multiplayer session](https://developers.meta.com/horizon/documentation/unity/spirit-sling/#creating-a-multiplayer-session): Spirit Sling supports players joining public or private multiplayer sessions. After the Platform SDK is initialized, the app creates a public or private multiplayer room by calling Fusion.NetworkRunner.StartGame(...) or GroupPresence.Set(...), respectively. A public session is joined by first subscribing to the NetworkEvents.OnSessionListUpdate event, then NetworkRunner.JoinSessionLobby(...)and finally finding and joining the first non-full public room calling NetworkRunner.StartGame(...). For a private lobby, the app reads ApplicationLifecycle.GetLaunchDetails() to accept the invite. The app also subscribes to the ApplicationLifecycle.SetLaunchIntentChangedNotificationCallback() callback to listen for the launch intent changes.
+- [Creating and joining a multiplayer session](https://developers.meta.com/horizon/documentation/unity/spirit-sling/#creating-a-multiplayer-session): Spirit Sling supports players joining public or private multiplayer sessions. After the Platform SDK is initialized, the app creates a public or private multiplayer room by calling Fusion.NetworkRunner.StartGame(...) or GroupPresence.Set(...), respectively. A public session is joined by first subscribing to the NetworkEvents.OnSessionListUpdate event, then NetworkRunner.JoinSessionLobby(...)and finally finding and joining the first non-full public room calling NetworkRunner.StartGame(...). For a private lobby, the app requests ApplicationLifecycle.GetLaunchDetailsRequest() to accept the invite. The app also subscribes to the ApplicationLifecycle.SetLaunchIntentChangedNotificationCallback() callback to listen for the launch intent changes.
 - [Hand tracking integration](https://developers.meta.com/horizon/documentation/unity/spirit-sling/#intractable-virtual-objects-using-isdk-and-physics-to-enhance-gameplay): Spirit Sling supports hand tracking as a primary form of input when users interact with the gameboard. Hand tracking and Grab interactions can be integrated using Interaction SDK through the Building Blocks tool.
 - [Using Interaction SDK to control gameplay](https://developers.meta.com/horizon/documentation/unity/spirit-sling/#using-isdk-to-control-gameplay-elements): Users can control and manipulate gameplay elements through the app’s ability to detect grab gestures using the Grabbable,HandGrabInteractable, and GrabInteractable components.
 - [Game board adjustment with hand tracking](https://developers.meta.com/horizon/documentation/unity/spirit-sling/#manual-board-adjustment-with-hand-tracking): To support an adaptable and comfortable user experience, the game enables users to re-adjust the board after initial placement using the Grabbable component from ISDK and custom One/TwoGrabGameVolumeTransformer components.
@@ -17,7 +17,7 @@ Discover some of the mechanics, features, and techniques used to deliver this un
 
 ## How to run the project in Unity
 1. [Configure the project](./Documentation/ProjectConfiguration.md) with Meta Quest and Photon
-2. Make sure you're using Unity 6000.0.59f2.
+2. Make sure you're using Unity 6000.3.13f1.
 3. Make sure you're using one of these devices: Meta Quest 3S, Meta Quest 3, Meta Quest Pro.
 4. Locate the '[Assets/GameSettings.asset](./Assets/GameSettings.asset)' file and populate all the empty fields with your own data.  
   * **Application Identifier** is the unique string that identifies your app on Meta Quest Store.  
@@ -35,11 +35,17 @@ The project is organically structured to distinguish the main components of the 
 
 # Dependencies
 This project makes use of the following plugins and software:
-- [Mixed Reality Utility Kit v83.0.0](https://developers.meta.com/horizon/documentation/unity/unity-mr-utility-kit-overview/)
-- [Meta XR Core SDK v83.0.0](https://developers.meta.com/horizon/downloads/package/meta-xr-core-sdk)
-- [Meta Interaction SDK v83.0.0](https://developers.meta.com/horizon/documentation/unity/unity-isdk-interaction-sdk-overview/)
-- [Meta Avatars SDK v31.0.0](https://developers.meta.com/horizon/documentation/unity/meta-avatars-overview/)
+- [Meta XR SDK](https://assetstore.unity.com/packages/sdk/meta-xr-sdk-9022845) (Unity Package Manager), installed with the All-in-One SDK 210.0.0:
+   - Core SDK 210.0.0
+   - Platform SDK 210.0.0
+   - Interaction SDK 210.0.0
+   - Interaction SDK OVR Integration 210.0.0
+   - Audio SDK 209.0.0
+   - MR Utility Kit 210.0.0
+- [Meta Avatars SDK](https://developers.meta.com/horizon/downloads/package/meta-avatars-sdk/) 40.0.1
 - [Photon Fusion](https://doc.photonengine.com/fusion/current/getting-started/fusion-intro)
+
+The Meta XR SDK packages listed above and the Meta Avatars SDK are released under the [Oculus SDK License Agreement](https://developer.oculus.com/licenses/oculussdk/).
 
 # Getting the code
 

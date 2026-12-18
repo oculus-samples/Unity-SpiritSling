@@ -38,7 +38,16 @@ public static class OvrPlatformInit
         try
         {
             status = OvrPlatformInitStatus.Initializing;
-            Core.AsyncInitialize().OnComplete(InitializeComplete);
+            // The app's AppEntitlementCheck has usually initialized the platform already: only initialize when
+            // needed (a second Platform SDK 2xx AsyncInitialize call adds another CallbackRunner).
+            if (Core.IsInitialized())
+            {
+                _ = Entitlements.IsUserEntitledToApplication().OnComplete(CheckEntitlement);
+            }
+            else
+            {
+                _ = Core.AsyncInitialize().OnComplete(InitializeComplete);
+            }
 
             void InitializeComplete(Message<PlatformInitialize> msg)
             {

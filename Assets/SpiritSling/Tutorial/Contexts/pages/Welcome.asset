@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4510294d23d964fe59443526f1ca7c4b, type: 3}
   m_Name: Welcome
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Meta.Tutorial.Framework.Editor::Meta.Tutorial.Framework.Hub.Pages.Markdown.MetaHubMarkdownPage
   m_displayName: Welcome
   m_hierarchyName: Welcome
   m_context: {fileID: 11400000, guid: 9cccd0a81def13441a74a74c24329d3b, type: 2}
@@ -37,8 +37,8 @@ MonoBehaviour:
     or GroupPresence.Set(...), respectively. A public session is joined by first
     subscribing to the NetworkEvents.OnSessionListUpdate event, then NetworkRunner.JoinSessionLobby(...)and
     finally finding and joining the first non-full public room calling NetworkRunner.StartGame(...).
-    For a private lobby, the app reads ApplicationLifecycle.GetLaunchDetails() to
-    accept the invite. The app also subscribes to the ApplicationLifecycle.SetLaunchIntentChangedNotificationCallback()
+    For a private lobby, the app requests ApplicationLifecycle.GetLaunchDetailsRequest()
+    to accept the invite. The app also subscribes to the ApplicationLifecycle.SetLaunchIntentChangedNotificationCallback()
     callback to listen for the launch intent changes.\n- <a href=\"https://developers.meta.com/horizon/documentation/unity/spirit-sling/#intractable-virtual-objects-using-isdk-and-physics-to-enhance-gameplay\">Hand
     tracking integration</a>: Spirit Sling supports hand tracking as a primary form
     of input when users interact with the gameboard. Hand tracking and Grab interactions
@@ -56,7 +56,7 @@ MonoBehaviour:
     by adding the Poke Interaction building block, creating a SpiritSlingButton script
     and attaching it to a game object that includes the PokeInteractable component.\n\n\n##
     How to run the project in Unity\n1. <a href=\"./Documentation/ProjectConfiguration.md\">Configure
-    the project</a> with Meta Quest and Photon\n2. Make sure you're using Unity 6000.0.59f2.\n3.
+    the project</a> with Meta Quest and Photon\n2. Make sure you're using Unity 6000.3.13f1.\n3.
     Make sure you're using one of these devices: Meta Quest 3S, Meta Quest 3, Meta
     Quest Pro.\n4. Locate the '<a href=\"./Assets/GameSettings.asset\">Assets/GameSettings.asset</a>'
     file and populate all the empty fields with your own data.  \n  * **Application
@@ -80,10 +80,13 @@ MonoBehaviour:
     the <a href=\"https://developers.meta.com/horizon/documentation/unity/spirit-sling/#intractable-virtual-objects-using-isdk-and-physics-to-enhance-gameplay\">Meta
     Horizon Documentation</a> page for more details on how the game uses Mixed Reality
     Utility Kit (MRUK), Platform SDK and Meta Interaction SDK (ISDK).\n\n\n# Dependencies\nThis
-    project makes use of the following plugins and software:\n- <a href=\"https://developers.meta.com/horizon/documentation/unity/unity-mr-utility-kit-overview/\">Mixed
-    Reality Utility Kit v83.0.0</a>\n- <a href=\"https://developers.meta.com/horizon/downloads/package/meta-xr-core-sdk\">Meta
-    XR Core SDK v83.0.0</a>\n- <a href=\"https://developers.meta.com/horizon/documentation/unity/unity-isdk-interaction-sdk-overview/\">Meta
-    Interaction SDK v83.0.0</a>\n- <a href=\"https://developers.meta.com/horizon/documentation/unity/meta-avatars-overview/\">Meta
-    Avatars SDK v31.0.0</a>\n- <a href=\"https://doc.photonengine.com/fusion/current/getting-started/fusion-intro\">Photon
-    Fusion</a>\n\n"
+    project makes use of the following plugins and software:\n- <a href=\"https://assetstore.unity.com/packages/sdk/meta-xr-sdk-9022845\">Meta
+    XR SDK</a> (Unity Package Manager), installed with the All-in-One SDK 210.0.0:\n  
+    - Core SDK 210.0.0\n   - Platform SDK 210.0.0\n   - Interaction SDK 210.0.0\n  
+    - Interaction SDK OVR Integration 210.0.0\n   - Audio SDK 209.0.0\n   - MR Utility
+    Kit 210.0.0\n- <a href=\"https://developers.meta.com/horizon/downloads/package/meta-avatars-sdk/\">Meta
+    Avatars SDK</a> 40.0.1\n- <a href=\"https://doc.photonengine.com/fusion/current/getting-started/fusion-intro\">Photon
+    Fusion</a>\n\nThe Meta XR SDK packages listed above and the Meta Avatars SDK
+    are released under the <a href=\"https://developer.oculus.com/licenses/oculussdk/\">Oculus
+    SDK License Agreement</a>.\n\n"
   m_overrideMarkdownRoot: ./

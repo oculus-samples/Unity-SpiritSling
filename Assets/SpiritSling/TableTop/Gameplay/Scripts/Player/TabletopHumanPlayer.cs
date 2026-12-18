@@ -60,7 +60,7 @@ namespace SpiritSling.TableTop
 
             if (settingsHolder.GameSettings.showAvatars)
             {
-                FindAnyObjectByType<CustomAvatarSpawnerFusion>().SpawnAvatar();
+                FindAnyObjectByType<CustomAvatarSpawnerFusion>().SpawnAvatarForPlayer(Runner);
             }
         }
 

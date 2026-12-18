@@ -126,7 +126,7 @@ namespace SpiritSling
                 _poolDataArray = new List<byte[]>(MAX_BYTES_TO_LOG);
                 for (var i = 0; i < MAX_BYTES_TO_LOG; i++)
                 {
-                    _poolDataArray.Add(new byte[CustomAvatarBehaviourFusion.AVATAR_DATA_SIZE]);
+                    _poolDataArray.Add(Array.Empty<byte>());
                 }
             }
         }
@@ -294,7 +294,7 @@ namespace SpiritSling
             _avatarBehaviour.ReceiveStreamData(bytes);
         }
 
-        public void AddToStreamDataList(byte[] tempBytes)
+        public void AddToStreamDataList(byte[] tempBytes, int length)
         {
             if (_streamedDataArray.Count == MAX_BYTES_TO_LOG)
             {
@@ -304,9 +304,12 @@ namespace SpiritSling
 
             var byteArray = _poolDataArray[0];
             _poolDataArray.RemoveAt(0);
+            if (byteArray.Length != length)
+            {
+                byteArray = new byte[length];
+            }
 
-            Array.Copy(tempBytes, byteArray, tempBytes.Length);
-
+            Array.Copy(tempBytes, byteArray, length);
             _streamedDataArray.Add(byteArray);
         }
     }

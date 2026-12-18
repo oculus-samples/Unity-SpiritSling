@@ -103,13 +103,11 @@ public class SampleInputManager : OvrAvatarInputManager
         OvrPluginInvoke("StartFaceTracking");
         OvrPluginInvoke("StartEyeTracking");
 #endif
-        if (BodyTrackingContext is OvrAvatarBodyTrackingContext bodyTracking)
-        {
+        // Avatars SDK 40 no longer creates a body tracking context: set the input providers instead.
 #if USING_XR_SDK
-            bodyTracking.InputTrackingDelegate = new SampleInputTrackingDelegate(_ovrCameraRig);
+        _inputTrackingProvider = new OvrAvatarInputTrackingDelegatedProvider(new SampleInputTrackingDelegate(_ovrCameraRig));
 #endif // USING_XR_SDK
-            bodyTracking.InputControlDelegate = new SampleInputControlDelegate();
-        }
+        _inputControlProvider = new OvrAvatarInputControlDelegatedProvider(new SampleInputControlDelegate());
     }
 
 #if USING_XR_SDK
@@ -144,12 +142,12 @@ public class SampleInputManager : OvrAvatarInputManager
 
     private void DrawTrackingLocations()
     {
-        if (BodyTrackingContext is OvrAvatarBodyTrackingContext == false)
+        if (InputTrackingProvider == null)
         {
             return;
         }
 
-        var inputTrackingState = ((OvrAvatarBodyTrackingContext)BodyTrackingContext).InputTrackingState;
+        var inputTrackingState = InputTrackingProvider.State;
 
         var radius = 0.2f;
         Quaternion orientation;

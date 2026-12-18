@@ -20,6 +20,7 @@
  * limitations under the License.
  */
 
+using System.Collections;
 using Fusion;
 using Meta.XR.MultiplayerBlocks.Shared;
 using Meta.XR.Samples;
@@ -54,13 +55,33 @@ namespace SpiritSling
 
         [SerializeField] private Transform trackingSpace;
 
-        private NetworkRunner _networkRunner;
         private bool _entitlementCompleted;
         private PlatformInfo _platformInfo;
+        private NetworkObject _spawnedAvatar;
 #pragma warning restore CS0414
 
         private void Awake()
         {
+            _ = StartCoroutine(GetEntitlementInformationWhenPlatformReady());
+        }
+
+        private void OnEnable()
+        {
+            if (loadAvatarWhenConnected && _entitlementCompleted)
+            {
+                SpawnAvatar();
+            }
+        }
+
+        private IEnumerator GetEntitlementInformationWhenPlatformReady()
+        {
+            // Platform SDK 2xx: let AppEntitlementCheck initialize the platform first, so the building block's
+            // AsyncInitialize() reuses that initialization instead of racing it with a second concurrent init.
+            while (!AppEntitlementCheck.IsReady)
+            {
+                yield return null;
+            }
+
             PlatformInit.GetEntitlementInformation(OnEntitlementFinished);
         }
 
@@ -85,18 +106,40 @@ namespace SpiritSling
 
         public void SpawnAvatar()
         {
-            if (_networkRunner == null)
+            _ = StartCoroutine(SpawnAvatarWhenRoomReady());
+        }
+
+        private IEnumerator SpawnAvatarWhenRoomReady()
+        {
+            while (isActiveAndEnabled)
             {
-                _networkRunner = FindAnyObjectByType<NetworkRunner>();
+                var manager = ConnectionManager.Instance;
+                var runner = manager != null ? manager.Runner : null;
+                if (runner != null && runner.IsRunning && runner.LocalPlayer.IsRealPlayer)
+                {
+                    SpawnAvatarForPlayer(runner);
+                    yield break;
+                }
+
+                yield return null;
+            }
+        }
+
+        public void SpawnAvatarForPlayer(NetworkRunner runner)
+        {
+            // Spawn on the player's room runner; another runner can exist without a loaded prefab table.
+            if (runner == null || !runner.IsRunning ||
+                (_spawnedAvatar != null && _spawnedAvatar.IsValid && _spawnedAvatar.Runner == runner))
+            {
+                return;
             }
 
-            // Spawn Avatar
-            _ = _networkRunner.Spawn(
+            _spawnedAvatar = runner.Spawn(
                 avatarBehavior,
                 Vector3.zero,
                 Quaternion.identity,
-                _networkRunner.LocalPlayer,
-                (runner, obj) => // onBeforeSpawned
+                runner.LocalPlayer,
+                (_, obj) => // onBeforeSpawned
                 {
                     var avatarBehaviourFusion = obj.GetComponent<CustomAvatarBehaviourFusion>();
                     avatarBehaviourFusion.LocalAvatarIndex = (avatarBehaviourFusion.Object.StateAuthority.PlayerId - 1) % preloadedSampleAvatarSize;

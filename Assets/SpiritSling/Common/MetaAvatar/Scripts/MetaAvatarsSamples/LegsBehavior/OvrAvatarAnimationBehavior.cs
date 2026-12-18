@@ -243,7 +243,7 @@ namespace Oculus.Avatar2.Experimental
         protected void RegisterAnimatedAvatar()
         {
             OvrAvatarManager.RigInfo? defaultRigInfo = null;
-            OvrAvatarManager.HumanoidRigInfo? humanoidRigInfo = null;
+            OvrAvatarManager.RigInfo? humanoidRigInfo = null;
             OvrAvatarManager.PuppeteerInfo? puppeteerInfo = null;
 
             if (_defaultRigInfo != null)
@@ -257,7 +257,7 @@ namespace Oculus.Avatar2.Experimental
 
             if (_humanoidRigInfo != null)
             {
-                humanoidRigInfo = new OvrAvatarManager.HumanoidRigInfo
+                humanoidRigInfo = new OvrAvatarManager.RigInfo
                 {
                     Root = _humanoidRigInfo.Root,
                     RigMap = _humanoidRigInfo.RigMap,
@@ -267,12 +267,12 @@ namespace Oculus.Avatar2.Experimental
             // default rig only no blending
             if (defaultRigInfo != null && humanoidRigInfo == null)
             {
-                puppeteerInfo = new OvrAvatarManager.PuppeteerInfo(defaultRigInfo!);
+                puppeteerInfo = new OvrAvatarManager.PuppeteerInfo(defaultRigInfo!, null);
             }
             // humanoid rig only no blending
             else if (humanoidRigInfo != null && defaultRigInfo == null)
             {
-                puppeteerInfo = new OvrAvatarManager.PuppeteerInfo(humanoidRigInfo!);
+                puppeteerInfo = new OvrAvatarManager.PuppeteerInfo(null, humanoidRigInfo!);
             }
             // default and humanoid rig with blending
             else if (humanoidRigInfo != null && defaultRigInfo != null)
@@ -401,6 +401,13 @@ namespace Oculus.Avatar2.Experimental
 
         protected override void OnUserAvatarLoaded(OvrAvatarEntity entity)
         {
+            // Avatars SDK 40's base behavior also calls this when the default avatar loads; keep the
+            // Avatars 31 behavior (set up once, for the user avatar) so the rigs aren't instantiated twice.
+            if (entity.CurrentState != OvrAvatarEntity.AvatarState.UserAvatar)
+            {
+                return;
+            }
+
             base.InitializeBehaviorSystem(MainBehavior, FirstPersonOutputPose, ThirdPersonOutputPose, CustomBehaviorZipFilePath);
 
             if (_inputBlended)
@@ -684,14 +691,15 @@ namespace Oculus.Avatar2.Experimental
 
         private bool PollRootPose(out Vector3 eulerAngles, out Vector3 position)
         {
-            // Attempt to poll the current headset pose using the entity's body tracking context.
+            // Attempt to poll the current headset pose using the entity's input tracking provider.
             if (Entity != null &&
                 Entity.InputManager != null &&
-                Entity.InputManager.BodyTrackingContext is OvrAvatarBodyTrackingContext context &&
-                context.InputTrackingState.headsetActive)
+                Entity.InputManager.InputTrackingProvider != null &&
+                Entity.InputManager.InputTrackingProvider.GetInputTrackingState(out var inputTrackingState) &&
+                inputTrackingState.headsetActive)
             {
-                var pos = context.InputTrackingState.headset.position;
-                var rot = context.InputTrackingState.headset.orientation;
+                var pos = inputTrackingState.headset.position;
+                var rot = inputTrackingState.headset.orientation;
 
                 Quaternion headsetRotation = new Quaternion(rot.x, rot.y, rot.z, rot.w);
 

@@ -3,6 +3,7 @@
 using Meta.XR.Samples;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Oculus.Platform;
 using Oculus.Platform.Models;
 using UnityEngine;
@@ -43,6 +44,12 @@ namespace SpiritSling
         /// </summary>
         public void Update()
         {
+            // Platform SDK 2xx initializes asynchronously: don't pump its message queue before it's ready
+            if (!Core.IsInitialized())
+            {
+                return;
+            }
+
             Request.RunCallbacks();
         }
 
@@ -91,10 +98,34 @@ namespace SpiritSling
         /// <summary>
         /// Gets the application launch details including deep link information.
         /// </summary>
-        /// <returns>String containing the launch details.</returns>
-        public LaunchDetails GetAppLaunchDetails()
+        /// <returns>The launch details, or null if they could not be retrieved.</returns>
+        public async Task<LaunchDetails> GetAppLaunchDetails()
         {
-            var launchDetails = ApplicationLifecycle.GetLaunchDetails();
+            // GetLaunchDetails() is deprecated and blocks the main thread; request the details instead,
+            // with the same 2 s limit the blocking call had.
+            var request = ApplicationLifecycle.GetLaunchDetailsRequest();
+            if (request == null)
+            {
+                Log.Error("[Platform] GetAppLaunchDetails: the platform is not initialized");
+                return null;
+            }
+
+            var response = new TaskCompletionSource<Message<LaunchDetails>>();
+            _ = request.OnComplete(m => response.TrySetResult(m));
+            if (await Task.WhenAny(response.Task, Task.Delay(TimeSpan.FromSeconds(2))) != response.Task)
+            {
+                Log.Error("[Platform] GetAppLaunchDetails: timed out");
+                return null;
+            }
+
+            var message = response.Task.Result;
+            if (message.IsError)
+            {
+                Log.Error("[Platform] GetAppLaunchDetails: " + message.GetError().Message);
+                return null;
+            }
+
+            var launchDetails = message.Data;
 
             m_trackingID = !string.IsNullOrEmpty(launchDetails.TrackingID) ? launchDetails.TrackingID : "FakeTrackingID";
 

@@ -3,8 +3,10 @@
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !BYPASS_OCULUS_CHECK
 #define OCULUS_CHECK_ON
 #endif
+using System;
 using Meta.XR.Samples;
 using Oculus.Platform;
+using Oculus.Platform.Models;
 using UnityEngine;
 
 namespace SpiritSling
@@ -23,18 +25,35 @@ namespace SpiritSling
             IsReady = false;
             try
             {
-                Core.Initialize();
-                Entitlements.IsUserEntitledToApplication().OnComplete(EntitlementCallback);
+                // Platform SDK 2xx: initialize asynchronously, like the Avatars building block (PlatformInit) does,
+                // so its AsyncInitialize() reuses this initialization instead of setting the platform core up again.
+                _ = Core.AsyncInitialize().OnComplete(OnPlatformInitialized);
             }
-            catch (UnityException e)
+            catch (Exception e) // Platform SDK 2xx throws HorizonException instead of UnityException
             {
                 Log.Error(e);
-                Log.Error("Platform failed to initialize due to exception.");
-#if !UNITY_EDITOR
-                // Immediately quit the application
-                UnityEngine.Application.Quit();
-#endif
+                OnPlatformInitializationFailed();
             }
+        }
+
+        private void OnPlatformInitialized(Message<PlatformInitialize> msg)
+        {
+            if (msg.IsError || msg.Data?.Result != PlatformInitializeResult.Success)
+            {
+                OnPlatformInitializationFailed();
+                return;
+            }
+
+            _ = Entitlements.IsUserEntitledToApplication().OnComplete(EntitlementCallback);
+        }
+
+        private static void OnPlatformInitializationFailed()
+        {
+            Log.Error("Platform failed to initialize.");
+#if !UNITY_EDITOR
+            // Immediately quit the application
+            UnityEngine.Application.Quit();
+#endif
         }
 
         // Called when the Meta Quest Platform completes the async entitlement check request and a result is available.

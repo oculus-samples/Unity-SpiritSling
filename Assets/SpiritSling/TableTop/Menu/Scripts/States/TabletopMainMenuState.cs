@@ -2,6 +2,7 @@
 
 using Meta.XR.Samples;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -121,7 +122,11 @@ namespace SpiritSling.TableTop
             MenuStateMachine.CanvasRoot.SetActive(true);
 
             // Check for invites and join the private room
-            if (DetectPrivateInvitations())
+            if (await DetectPrivateInvitations())
+                return;
+
+            // The user may have left the menu while the launch details were requested
+            if (MenuStateMachine.CurrentState != this)
                 return;
 
             if (AppEntitlementCheck.IsReady && PlatformWrapper.Instance != null)
@@ -206,12 +211,15 @@ namespace SpiritSling.TableTop
             }
         }
 
-        private bool DetectPrivateInvitations()
+        private async Task<bool> DetectPrivateInvitations()
         {
             if (AppEntitlementCheck.IsReady && PlatformWrapper.Instance != null)
             {
-                var launchDetails = PlatformWrapper.Instance.GetAppLaunchDetails();
-                if (!string.IsNullOrEmpty(launchDetails.TrackingID) &&
+                var launchDetails = await PlatformWrapper.Instance.GetAppLaunchDetails();
+                if (MenuStateMachine.CurrentState != this)
+                    return false;
+
+                if (launchDetails != null && !string.IsNullOrEmpty(launchDetails.TrackingID) &&
                     !privateSessionsAlreadyJoined.Contains(launchDetails.TrackingID))
                 {
                     m_loadingUIAnimation.FadeIn();
@@ -271,9 +279,9 @@ namespace SpiritSling.TableTop
         /// <summary>
         /// Callback when launch params have changed
         /// </summary>
-        private void OnLaunchParamsChanged()
+        private async void OnLaunchParamsChanged()
         {
-            DetectPrivateInvitations();
+            await DetectPrivateInvitations();
         }
 
         /// <summary>
