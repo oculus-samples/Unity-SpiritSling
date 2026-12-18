@@ -1460,22 +1460,24 @@ MonoBehaviour:
     e32: 0
     e33: 1
   SceneSettings:
-    DataSource: 2
-    RoomIndex: -1
-    RoomPrefabs:
-    - {fileID: 2601742620458953579, guid: ffe69efbe3e3b034abb7a2a10cc060f4, type: 3}
-    SceneJsons: []
-    LoadSceneOnStartup: 0
-    SeatWidth: 0.6
-    SceneJson: 
     <TrackerConfiguration>k__BackingField:
       <KeyboardTrackingEnabled>k__BackingField: 0
+      <QRCodeTrackingEnabled>k__BackingField: 0
     <TrackableAdded>k__BackingField:
       m_PersistentCalls:
         m_Calls: []
     <TrackableRemoved>k__BackingField:
       m_PersistentCalls:
         m_Calls: []
+    DataSource: 2
+    RoomIndex: -1
+    RoomPrefabs:
+    - {fileID: 2601742620458953579, guid: ffe69efbe3e3b034abb7a2a10cc060f4, type: 3}
+    SceneJsons: []
+    LoadSceneOnStartup: 0
+    EnableHighFidelityScene: 0
+    SeatWidth: 0.6
+    SceneJson: 
   _immersiveSceneDebuggerPrefab: {fileID: 0}
 --- !u!114 &1948526865
 MonoBehaviour:
